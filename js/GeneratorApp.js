@@ -24,6 +24,7 @@ class GeneratorApp {
     this._menuItems = this._slashMenu.querySelectorAll('.slash-menu__item');
 
     this._editor.addEventListener('input', (e) => this._onEditorInput(e));
+    this._updatePlaceholder();
     this._editor.addEventListener('keydown', (e) => this._onEditorKeydown(e));
     this._editor.addEventListener('compositionstart', () => { this._composing = true; });
     this._editor.addEventListener('compositionend', () => { this._composing = false; });
@@ -37,8 +38,14 @@ class GeneratorApp {
     this._generateBtn.addEventListener('click', () => this._generateAndCopy());
   }
 
+  _updatePlaceholder() {
+    const empty = this._getRawTemplate().trim() === '';
+    this._editor.classList.toggle('template-editor--empty', empty);
+  }
+
   _onEditorInput() {
     if (this._composing) return;
+    this._updatePlaceholder();
 
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) return;

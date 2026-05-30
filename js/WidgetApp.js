@@ -19,7 +19,7 @@ class WidgetApp {
     const prefix = '#t=';
 
     if (!hash || !hash.startsWith(prefix)) {
-      this._showEmptyState();
+      window.location.replace('generate.html');
       return;
     }
 
@@ -31,7 +31,7 @@ class WidgetApp {
     }
 
     if (!this._template) {
-      this._showEmptyState();
+      window.location.replace('generate.html');
       return;
     }
 
