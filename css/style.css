@@ -43,7 +43,7 @@ body {
   align-items: center;
   background: var(--color-light-gray);
   border-radius: var(--radius-sm);
-  padding: 1px 8px;
+  padding: 0px 8px;
   margin: 0 2px;
   font-size: var(--font-size-base);
   line-height: 1.6;
@@ -462,11 +462,22 @@ body {
 
 .flatpickr-weekdays {
   height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.flatpickr-weekdaycontainer {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
 }
 
 .flatpickr-weekday {
   font-size: 11px !important;
-  line-height: 24px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .flatpickr-days {
@@ -482,8 +493,11 @@ body {
 
 .flatpickr-day {
   max-width: var(--cal-day-width) !important;
-  height: calc(var(--cal-day-height) + 2px) !important;
-  line-height: calc(var(--cal-day-height) - 0px) !important;
+  height: var(--cal-day-height) !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   font-size: 12px !important;
   border-radius: 4px !important;
 }
@@ -517,6 +531,12 @@ body {
 .flatpickr-time .numInputWrapper {
   overflow: hidden;
   height: 24px !important;
+  display: block !important;
+}
+
+.flatpickr-time input.flatpickr-hour,
+.flatpickr-time input.flatpickr-minute {
+  display: block;
 }
 
 /* ── Slash Command Menu ── */
