@@ -20,6 +20,8 @@
   --font-base: 'Inter', 'Noto Sans TC', sans-serif;
   --font-size-base: 16px;
   --line-height: 1.8;
+  --cal-day-width: 28px;
+  --cal-day-height: 20px;
 }
 
 html {
@@ -432,9 +434,58 @@ body {
 
 .flatpickr-calendar {
   font-family: var(--font-base) !important;
+  font-size: 12px !important;
   border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-md) !important;
   box-shadow: 0 4px 20px rgba(0,0,0,0.12) !important;
+  width: calc(var(--cal-day-width) * 7 + 24px) !important;
+}
+
+.flatpickr-months {
+  padding: 4px 0 !important;
+}
+
+.flatpickr-month {
+  height: 26px !important;
+}
+
+.flatpickr-current-month {
+  padding-top: 8px !important;
+  font-size: 13px !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+  font-family: var(--font-base) !important;
+  font-size: 12px !important;
+}
+
+.flatpickr-weekdays {
+  height: 24px !important;
+}
+
+.flatpickr-weekday {
+  font-size: 11px !important;
+  line-height: 24px !important;
+}
+
+.flatpickr-days {
+  width: calc(var(--cal-day-width) * 7 + 24px) !important;
+}
+
+.dayContainer {
+  width: calc(var(--cal-day-width) * 7 + 24px) !important;
+  min-width: calc(var(--cal-day-width) * 7 + 24px) !important;
+  max-width: calc(var(--cal-day-width) * 7 + 24px) !important;
+  margin-bottom: 5px;
+}
+
+.flatpickr-day {
+  max-width: var(--cal-day-width) !important;
+  height: calc(var(--cal-day-height) + 2px) !important;
+  line-height: calc(var(--cal-day-height) - 0px) !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
 }
 
 .flatpickr-day.selected,
@@ -447,10 +498,25 @@ body {
   background: var(--color-light-gray) !important;
 }
 
-.flatpickr-current-month .flatpickr-monthDropdown-months,
-.flatpickr-current-month input.cur-year {
+.flatpickr-time {
+  overflow: hidden;
+  height: 24px !important;
+  border-top: 1px solid var(--color-border) !important;
+}
+
+.flatpickr-time input {
+  display: block;
+  font-size: 12px !important;
   font-family: var(--font-base) !important;
-  font-size: 12px;
+}
+
+.flatpickr-time .flatpickr-time-separator {
+  line-height: 24px !important;
+}
+
+.flatpickr-time .numInputWrapper {
+  overflow: hidden;
+  height: 24px !important;
 }
 
 /* ── Slash Command Menu ── */
