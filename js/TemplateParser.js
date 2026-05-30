@@ -1,9 +1,11 @@
 class TemplateParser {
-  static PLACEHOLDER_RE = /\{\{(text|time|num)\}\}/g;
+  static PLACEHOLDER_RE = new RegExp(
+    `\\{\\{(${Object.keys(TOKEN_TYPES).join('|')})\\}\\}`, 'g'
+  );
 
   static parse(templateStr) {
     const tokens = [];
-    const counters = { text: 0, time: 0, num: 0 };
+    const counters = Object.fromEntries(Object.keys(TOKEN_TYPES).map(k => [k, 0]));
     let lastIndex = 0;
     const re = new RegExp(TemplateParser.PLACEHOLDER_RE.source, 'g');
     let match;
@@ -25,14 +27,11 @@ class TemplateParser {
   }
 
   static toPlainText(templateStr, valueMap) {
-    const counters = { text: 0, time: 0, num: 0 };
-    return templateStr.replace(/\{\{(text|time|num)\}\}/g, (_, type) => {
+    const counters = Object.fromEntries(Object.keys(TOKEN_TYPES).map(k => [k, 0]));
+    return templateStr.replace(TemplateParser.PLACEHOLDER_RE, (_, type) => {
       const idx = counters[type]++;
       const raw = valueMap[`${type}:${idx}`] || '';
-      if (type === 'time' && raw) {
-        return raw.replace('T', ' ').replace(/-/g, '/');
-      }
-      return raw;
+      return TOKEN_TYPES[type].formatValue?.(raw) ?? raw;
     });
   }
 }

@@ -16,21 +16,17 @@ class GeneratorApp {
   init() {
     this._editor = document.getElementById('template-editor');
     this._slashMenu = document.getElementById('slash-menu');
-    this._menuItems = this._slashMenu.querySelectorAll('.slash-menu__item');
     this._generateBtn = document.getElementById('generate-url-btn');
     this._toast = document.getElementById('toast');
+
+    this._buildMenu();
+
+    this._menuItems = this._slashMenu.querySelectorAll('.slash-menu__item');
 
     this._editor.addEventListener('input', (e) => this._onEditorInput(e));
     this._editor.addEventListener('keydown', (e) => this._onEditorKeydown(e));
     this._editor.addEventListener('compositionstart', () => { this._composing = true; });
     this._editor.addEventListener('compositionend', () => { this._composing = false; });
-
-    this._menuItems.forEach((item) => {
-      item.addEventListener('mousedown', (e) => {
-        e.preventDefault(); // keep editor focused so _slashRange stays valid
-        this._selectItem(item.dataset.type);
-      });
-    });
 
     document.addEventListener('mousedown', (e) => {
       if (this._slashActive && !this._slashMenu.contains(e.target)) {
@@ -141,12 +137,11 @@ class GeneratorApp {
 
     this._slashRange.deleteContents();
 
-    const CHIP_LABELS = { text: '文字', time: '時間', num: '數字' };
     const chip = document.createElement('span');
     chip.contentEditable = 'false';
     chip.className = 'template-chip';
     chip.dataset.type = type;
-    chip.textContent = CHIP_LABELS[type];
+    chip.textContent = TOKEN_TYPES[type].chipLabel;
     this._slashRange.insertNode(chip);
 
     const sel = window.getSelection();
@@ -158,6 +153,24 @@ class GeneratorApp {
 
     this._closeMenu();
     this._editor.focus();
+  }
+
+  _buildMenu() {
+    const list = document.getElementById('slash-menu-list');
+    for (const [type, def] of Object.entries(TOKEN_TYPES)) {
+      const li = document.createElement('li');
+      li.className = 'slash-menu__item';
+      li.dataset.type = type;
+      li.setAttribute('role', 'option');
+      li.innerHTML =
+        `<span class="slash-menu__icon">${def.menuIcon}</span>` +
+        `<span class="slash-menu__label">${def.menuLabel} <em>${def.menuSub}</em></span>`;
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this._selectItem(type);
+      });
+      list.appendChild(li);
+    }
   }
 
   _closeMenu() {

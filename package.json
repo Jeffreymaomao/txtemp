@@ -1,0 +1,13 @@
+{
+  "name": "txtemp",
+  "private": true,
+  "scripts": {
+    "dev": "vite --open /generate.html"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

@@ -20,20 +20,7 @@
   ></div>
 
   <div id="slash-menu" class="slash-menu" hidden>
-    <ul class="slash-menu__list" role="listbox">
-      <li class="slash-menu__item" data-type="text" role="option">
-        <span class="slash-menu__icon">Aa</span>
-        <span class="slash-menu__label">文字 <em>text</em></span>
-      </li>
-      <li class="slash-menu__item" data-type="time" role="option">
-        <span class="slash-menu__icon">⏰</span>
-        <span class="slash-menu__label">時間 <em>time</em></span>
-      </li>
-      <li class="slash-menu__item" data-type="num" role="option">
-        <span class="slash-menu__icon">#</span>
-        <span class="slash-menu__label">數字 <em>num</em></span>
-      </li>
-    </ul>
+    <ul id="slash-menu-list" class="slash-menu__list" role="listbox"></ul>
   </div>
 
   <button id="generate-url-btn" class="fab" title="Generate & Copy URL">
@@ -51,6 +38,7 @@
     <span class="watermark__subtitle">建立模板，產生可分享的連結</span>
   </div>
 
+  <script src="js/tokenTypes.js"></script>
   <script src="js/TemplateParser.js"></script>
   <script src="js/PlaceholderToken.js"></script>
   <script src="js/WidgetApp.js"></script>

@@ -1,7 +1,4 @@
 class PlaceholderToken {
-  static LABELS = { text: '點擊輸入文字', time: '選擇時間', num: '輸入數字' };
-  static INPUT_TYPES = { text: 'text', time: 'text', num: 'number' };
-
   constructor(type, index) {
     this.type = type;
     this.index = index;
@@ -14,15 +11,18 @@ class PlaceholderToken {
   }
 
   render() {
+    const typeDef = TOKEN_TYPES[this.type];
+
     this._container = document.createElement('span');
     this._container.className = 'token token--empty';
 
     this._span = document.createElement('span');
     this._span.className = 'token__label';
-    this._span.textContent = PlaceholderToken.LABELS[this.type];
+    this._span.textContent = typeDef.label;
 
     this._input = document.createElement('input');
-    this._input.type = PlaceholderToken.INPUT_TYPES[this.type];
+    this._input.type = typeDef.inputType;
+    if (typeDef.inputMode) this._input.inputMode = typeDef.inputMode;
     this._input.className = 'token__input';
     this._input.style.display = 'none';
 
@@ -31,16 +31,14 @@ class PlaceholderToken {
 
     this._container.addEventListener('click', () => this._toEditing());
 
-    if (this.type !== 'time') {
+    if (!typeDef.useDatepicker) {
       this._input.size = 4;
       this._input.addEventListener('input', () => {
         this._input.size = Math.max(4, this._input.value.length + 1);
       });
       this._input.addEventListener('blur', () => this._toDisplay());
       this._input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          this._input.blur();
-        }
+        if (e.key === 'Enter') this._input.blur();
         e.stopPropagation();
       });
       this._input.addEventListener('click', (e) => e.stopPropagation());
@@ -51,8 +49,9 @@ class PlaceholderToken {
 
   _toEditing() {
     this.state = 'editing';
+    const typeDef = TOKEN_TYPES[this.type];
 
-    if (this.type === 'time') {
+    if (typeDef.useDatepicker) {
       if (!this._fp) {
         this._fp = flatpickr(this._input, {
           enableTime: true,
@@ -66,7 +65,7 @@ class PlaceholderToken {
       return;
     }
 
-    this._input.size = Math.max(4, (this._input.value.length || 0) + 1);
+    this._input.size = Math.max(2, (this._input.value.length || 0) + 1);
     this._span.style.display = 'none';
     this._input.style.display = 'inline';
     this._input.focus();
@@ -87,15 +86,12 @@ class PlaceholderToken {
       this.state = 'empty';
       this._container.classList.remove('token--filled');
       this._container.classList.add('token--empty');
-      this._span.textContent = PlaceholderToken.LABELS[this.type];
+      this._span.textContent = TOKEN_TYPES[this.type].label;
     }
   }
 
   _formatValue() {
-    if (this.type === 'time' && this.value) {
-      return this.value.replace('T', ' ').replace(/-/g, '/');
-    }
-    return this.value;
+    return TOKEN_TYPES[this.type].formatValue?.(this.value) ?? this.value;
   }
 
   getValue() {
