@@ -162,9 +162,20 @@ class GeneratorApp {
       li.className = 'slash-menu__item';
       li.dataset.type = type;
       li.setAttribute('role', 'option');
-      li.innerHTML =
-        `<span class="slash-menu__icon">${def.menuIcon}</span>` +
-        `<span class="slash-menu__label">${def.menuLabel} <em>${def.menuSub}</em></span>`;
+      const inner = document.createElement('div');
+      inner.className = 'slash-menu__item-inner';
+
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'slash-menu__icon';
+      iconSpan.appendChild(lucide.createElement(lucide[def.menuIcon]));
+
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'slash-menu__label';
+      labelSpan.innerHTML = `${def.menuLabel} <em>${def.menuSub}</em>`;
+
+      inner.appendChild(iconSpan);
+      inner.appendChild(labelSpan);
+      li.appendChild(inner);
       li.addEventListener('mousedown', (e) => {
         e.preventDefault();
         this._selectItem(type);

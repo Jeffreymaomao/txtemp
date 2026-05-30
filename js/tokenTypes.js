@@ -2,7 +2,7 @@ const TOKEN_TYPES = {
   text: {
     label: '點擊輸入文字',
     chipLabel: '文字',
-    menuIcon: 'Aa',
+    menuIcon: 'Type',
     menuLabel: '文字',
     menuSub: 'text',
     inputType: 'text',
@@ -13,7 +13,7 @@ const TOKEN_TYPES = {
   time: {
     label: '選擇時間',
     chipLabel: '時間',
-    menuIcon: '⏰',
+    menuIcon: 'Clock',
     menuLabel: '時間',
     menuSub: 'time',
     inputType: 'text',
@@ -24,7 +24,7 @@ const TOKEN_TYPES = {
   num: {
     label: '輸入數字',
     chipLabel: '數字',
-    menuIcon: '#',
+    menuIcon: 'Hash',
     menuLabel: '數字',
     menuSub: 'num',
     inputType: 'text',
