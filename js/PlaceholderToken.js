@@ -1,6 +1,6 @@
 class PlaceholderToken {
   static LABELS = { text: '點擊輸入文字', time: '選擇時間', num: '輸入數字' };
-  static INPUT_TYPES = { text: 'text', time: 'datetime-local', num: 'number' };
+  static INPUT_TYPES = { text: 'text', time: 'text', num: 'number' };
 
   constructor(type, index) {
     this.type = type;
@@ -10,6 +10,7 @@ class PlaceholderToken {
     this._container = null;
     this._span = null;
     this._input = null;
+    this._fp = null;
   }
 
   render() {
@@ -29,20 +30,38 @@ class PlaceholderToken {
     this._container.appendChild(this._input);
 
     this._container.addEventListener('click', () => this._toEditing());
-    this._input.addEventListener('blur', () => this._toDisplay());
-    this._input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && this.type !== 'time') {
-        this._input.blur();
-      }
-      e.stopPropagation();
-    });
-    this._input.addEventListener('click', (e) => e.stopPropagation());
+
+    if (this.type !== 'time') {
+      this._input.addEventListener('blur', () => this._toDisplay());
+      this._input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          this._input.blur();
+        }
+        e.stopPropagation();
+      });
+      this._input.addEventListener('click', (e) => e.stopPropagation());
+    }
 
     return this._container;
   }
 
   _toEditing() {
     this.state = 'editing';
+
+    if (this.type === 'time') {
+      if (!this._fp) {
+        this._fp = flatpickr(this._input, {
+          enableTime: true,
+          dateFormat: 'Y/m/d H:i',
+          time_24hr: true,
+          positionElement: this._container,
+          onClose: () => this._toDisplay(),
+        });
+      }
+      this._fp.open();
+      return;
+    }
+
     this._span.style.display = 'none';
     this._input.style.display = 'inline';
     this._input.focus();

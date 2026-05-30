@@ -65,6 +65,27 @@ class GeneratorApp {
   }
 
   _onEditorKeydown(e) {
+    if (e.key === 'Backspace') {
+      const sel = window.getSelection();
+      if (sel && sel.isCollapsed && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        let chip = null;
+        if (range.startContainer.nodeType === Node.TEXT_NODE && range.startOffset === 0) {
+          const prev = range.startContainer.previousSibling;
+          if (prev && prev.dataset && prev.dataset.type) chip = prev;
+        } else if (range.startContainer.nodeType === Node.ELEMENT_NODE && range.startOffset > 0) {
+          const prev = range.startContainer.childNodes[range.startOffset - 1];
+          if (prev && prev.dataset && prev.dataset.type) chip = prev;
+        }
+        if (chip) {
+          e.preventDefault();
+          chip.remove();
+          if (this._slashActive) this._closeMenu();
+          return;
+        }
+      }
+    }
+
     if (!this._slashActive) return;
 
     switch (e.key) {
@@ -120,12 +141,17 @@ class GeneratorApp {
 
     this._slashRange.deleteContents();
 
-    const node = document.createTextNode('{{' + type + '}}');
-    this._slashRange.insertNode(node);
+    const CHIP_LABELS = { text: '文字', time: '時間', num: '數字' };
+    const chip = document.createElement('span');
+    chip.contentEditable = 'false';
+    chip.className = 'template-chip';
+    chip.dataset.type = type;
+    chip.textContent = CHIP_LABELS[type];
+    this._slashRange.insertNode(chip);
 
     const sel = window.getSelection();
     const r = document.createRange();
-    r.setStartAfter(node);
+    r.setStartAfter(chip);
     r.collapse(true);
     sel.removeAllRanges();
     sel.addRange(r);
@@ -159,9 +185,24 @@ class GeneratorApp {
   }
 
   _getRawTemplate() {
-    let text = this._editor.innerText;
-    if (text.endsWith('\n')) text = text.slice(0, -1);
-    return text;
+    let out = '';
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        out += node.textContent;
+      } else if (node.nodeName === 'SPAN' && node.dataset && node.dataset.type) {
+        out += '{{' + node.dataset.type + '}}';
+      } else if (node.nodeName === 'BR') {
+        out += '\n';
+      } else if (node.nodeName === 'DIV') {
+        if (out.length) out += '\n';
+        for (const c of node.childNodes) walk(c);
+      } else {
+        for (const c of node.childNodes) walk(c);
+      }
+    };
+    for (const c of this._editor.childNodes) walk(c);
+    if (out.endsWith('\n')) out = out.slice(0, -1);
+    return out;
   }
 
   _generateAndCopy() {

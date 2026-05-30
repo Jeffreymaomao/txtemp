@@ -119,9 +119,6 @@ body {
   min-width: 60px;
 }
 
-.token__input[type="datetime-local"] {
-  min-width: 160px;
-}
 
 /* ── Widget Output ── */
 
@@ -445,6 +442,48 @@ body {
 .watermark__subtitle {
   font-size: 11px;
   color: #ddd;
+}
+
+/* ── Template Chip (generator editor) ── */
+
+.template-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-light-gray);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1px 8px;
+  margin: 0 1px;
+  font-size: 14px;
+  color: var(--color-gray);
+  cursor: default;
+  user-select: none;
+  vertical-align: baseline;
+  line-height: 1.6;
+}
+
+/* ── Flatpickr Theme Overrides ── */
+
+.flatpickr-calendar {
+  font-family: var(--font-base) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12) !important;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+  background: var(--color-black) !important;
+  border-color: var(--color-black) !important;
+}
+
+.flatpickr-day:hover {
+  background: var(--color-light-gray) !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+  font-family: var(--font-base) !important;
 }
 
 /* ── Slash Command Menu ── */
