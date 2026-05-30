@@ -8,13 +8,14 @@ class PlaceholderToken {
     this._span = null;
     this._input = null;
     this._fp = null;
+    this._composing = false;
   }
 
   render() {
     const typeDef = TOKEN_TYPES[this.type];
 
     this._container = document.createElement('span');
-    this._container.className = 'token token--empty';
+    this._container.className = `token token--${this.type} token--empty`;
 
     this._span = document.createElement('span');
     this._span.className = 'token__label';
@@ -32,13 +33,20 @@ class PlaceholderToken {
     this._container.addEventListener('click', () => this._toEditing());
 
     if (!typeDef.useDatepicker) {
-      this._input.size = 4;
+      this._input.addEventListener('compositionstart', () => {
+        this._composing = true;
+      });
+      this._input.addEventListener('compositionend', () => {
+        this._composing = false;
+        this._resizeInput();
+      });
       this._input.addEventListener('input', () => {
-        this._input.size = Math.max(4, this._input.value.length + 1);
+        if (this._composing) return;
+        this._resizeInput();
       });
       this._input.addEventListener('blur', () => this._toDisplay());
       this._input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') this._input.blur();
+        if (e.key === 'Enter' && !this._composing) this._input.blur();
         e.stopPropagation();
       });
       this._input.addEventListener('click', (e) => e.stopPropagation());
@@ -65,9 +73,9 @@ class PlaceholderToken {
       return;
     }
 
-    this._input.size = Math.max(2, (this._input.value.length || 0) + 1);
     this._span.style.display = 'none';
     this._input.style.display = 'inline';
+    this._resizeInput();
     this._input.focus();
     if (this._input.select) this._input.select();
   }
@@ -97,4 +105,16 @@ class PlaceholderToken {
   getValue() {
     return this.value;
   }
+
+  _resizeInput() {
+    if (!PlaceholderToken._ctx) {
+      PlaceholderToken._ctx = document.createElement('canvas').getContext('2d');
+    }
+    PlaceholderToken._ctx.font = getComputedStyle(this._input).font;
+    const text = this._input.value || '';
+    const w = PlaceholderToken._ctx.measureText(text).width;
+    this._input.style.width = Math.max(w + 2, 32) + 'px';
+  }
 }
+
+PlaceholderToken._ctx = null;

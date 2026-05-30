@@ -1,6 +1,6 @@
 const TOKEN_TYPES = {
   text: {
-    label: '點擊輸入文字',
+    label: '輸入文字',
     chipLabel: '文字',
     menuIcon: 'Type',
     menuLabel: '文字',
@@ -29,6 +29,17 @@ const TOKEN_TYPES = {
     menuSub: 'num',
     inputType: 'text',
     inputMode: 'numeric',
+    useDatepicker: false,
+    formatValue: null,
+  },
+  email: {
+    label: '輸入Email',
+    chipLabel: 'Email',
+    menuIcon: 'Mail',
+    menuLabel: 'Email',
+    menuSub: 'email',
+    inputType: 'text',
+    inputMode: 'email',
     useDatepicker: false,
     formatValue: null,
   },

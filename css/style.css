@@ -97,6 +97,61 @@ body {
 }
 
 
+/* ── Token type colors ── */
+
+.token--text {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #3b82f6;
+}
+.token--text:hover,
+.token--text.token--filled {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.token--time {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+  color: #a855f7;
+}
+.token--time:hover,
+.token--time.token--filled {
+  background: #ede9fe;
+  border-color: #c4b5fd;
+}
+
+.token--num {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #22c55e;
+}
+.token--num:hover,
+.token--num.token--filled {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.token--email {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #f97316;
+}
+.token--email:hover,
+.token--email.token--filled {
+  background: #ffedd5;
+  border-color: #fdba74;
+}
+
+.token--text.token--filled .token__label,
+.token--text .token__input { color: #1d4ed8; }
+.token--time.token--filled .token__label,
+.token--time .token__input { color: #7c3aed; }
+.token--num.token--filled .token__label,
+.token--num .token__input { color: #15803d; }
+.token--email.token--filled .token__label,
+.token--email .token__input { color: #c2410c; }
+
 /* ── Widget Output ── */
 
 .widget-output {
@@ -429,6 +484,13 @@ body {
   vertical-align: baseline;
   line-height: 1.6;
 }
+
+/* ── Template chip type colors ── */
+
+.template-chip--text { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.template-chip--time { background: #faf5ff; border-color: #e9d5ff; color: #7c3aed; }
+.template-chip--num  { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+.template-chip--email { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
 
 /* ── Flatpickr Theme Overrides ── */
 

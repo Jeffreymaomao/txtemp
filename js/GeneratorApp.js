@@ -139,7 +139,7 @@ class GeneratorApp {
 
     const chip = document.createElement('span');
     chip.contentEditable = 'false';
-    chip.className = 'template-chip';
+    chip.className = `template-chip template-chip--${type}`;
     chip.dataset.type = type;
     chip.textContent = TOKEN_TYPES[type].chipLabel;
     this._slashRange.insertNode(chip);
