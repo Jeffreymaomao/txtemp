@@ -1,0 +1,80 @@
+class PlaceholderToken {
+  static LABELS = { text: '點擊輸入文字', time: '選擇時間', num: '輸入數字' };
+  static INPUT_TYPES = { text: 'text', time: 'datetime-local', num: 'number' };
+
+  constructor(type, index) {
+    this.type = type;
+    this.index = index;
+    this.value = '';
+    this.state = 'empty';
+    this._container = null;
+    this._span = null;
+    this._input = null;
+  }
+
+  render() {
+    this._container = document.createElement('span');
+    this._container.className = 'token token--empty';
+
+    this._span = document.createElement('span');
+    this._span.className = 'token__label';
+    this._span.textContent = PlaceholderToken.LABELS[this.type];
+
+    this._input = document.createElement('input');
+    this._input.type = PlaceholderToken.INPUT_TYPES[this.type];
+    this._input.className = 'token__input';
+    this._input.style.display = 'none';
+
+    this._container.appendChild(this._span);
+    this._container.appendChild(this._input);
+
+    this._container.addEventListener('click', () => this._toEditing());
+    this._input.addEventListener('blur', () => this._toDisplay());
+    this._input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && this.type !== 'time') {
+        this._input.blur();
+      }
+      e.stopPropagation();
+    });
+    this._input.addEventListener('click', (e) => e.stopPropagation());
+
+    return this._container;
+  }
+
+  _toEditing() {
+    this.state = 'editing';
+    this._span.style.display = 'none';
+    this._input.style.display = 'inline';
+    this._input.focus();
+    if (this._input.select) this._input.select();
+  }
+
+  _toDisplay() {
+    this.value = this._input.value;
+    this._input.style.display = 'none';
+    this._span.style.display = 'inline';
+
+    if (this.value) {
+      this.state = 'filled';
+      this._container.classList.remove('token--empty');
+      this._container.classList.add('token--filled');
+      this._span.textContent = this._formatValue();
+    } else {
+      this.state = 'empty';
+      this._container.classList.remove('token--filled');
+      this._container.classList.add('token--empty');
+      this._span.textContent = PlaceholderToken.LABELS[this.type];
+    }
+  }
+
+  _formatValue() {
+    if (this.type === 'time' && this.value) {
+      return this.value.replace('T', ' ').replace(/-/g, '/');
+    }
+    return this.value;
+  }
+
+  getValue() {
+    return this.value;
+  }
+}

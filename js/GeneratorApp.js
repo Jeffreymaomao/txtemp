@@ -1,0 +1,210 @@
+class GeneratorApp {
+  constructor() {
+    this._editor = null;
+    this._slashMenu = null;
+    this._menuItems = null;
+    this._generateBtn = null;
+    this._toast = null;
+
+    this._slashActive = false;
+    this._slashRange = null;
+    this._activeIndex = 0;
+    this._composing = false;
+    this._toastTimer = null;
+  }
+
+  init() {
+    this._editor = document.getElementById('template-editor');
+    this._slashMenu = document.getElementById('slash-menu');
+    this._menuItems = this._slashMenu.querySelectorAll('.slash-menu__item');
+    this._generateBtn = document.getElementById('generate-url-btn');
+    this._toast = document.getElementById('toast');
+
+    this._editor.addEventListener('input', (e) => this._onEditorInput(e));
+    this._editor.addEventListener('keydown', (e) => this._onEditorKeydown(e));
+    this._editor.addEventListener('compositionstart', () => { this._composing = true; });
+    this._editor.addEventListener('compositionend', () => { this._composing = false; });
+
+    this._menuItems.forEach((item) => {
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // keep editor focused so _slashRange stays valid
+        this._selectItem(item.dataset.type);
+      });
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (this._slashActive && !this._slashMenu.contains(e.target)) {
+        this._closeMenu();
+      }
+    }, { capture: true });
+
+    this._generateBtn.addEventListener('click', () => this._generateAndCopy());
+  }
+
+  _onEditorInput() {
+    if (this._composing) return;
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+
+    const range = sel.getRangeAt(0);
+    if (range.startContainer.nodeType !== Node.TEXT_NODE) return;
+
+    const textBefore = range.startContainer.textContent.slice(0, range.startOffset);
+    const lastChar = textBefore.slice(-1);
+
+    if (lastChar === '/') {
+      const sr = range.cloneRange();
+      sr.setStart(range.startContainer, range.startOffset - 1);
+      sr.setEnd(range.startContainer, range.startOffset);
+      this._slashRange = sr;
+      this._openMenu(range);
+    } else if (this._slashActive) {
+      this._maybeCloseMenuOnInput();
+    }
+  }
+
+  _onEditorKeydown(e) {
+    if (!this._slashActive) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        this._activeIndex = (this._activeIndex + 1) % this._menuItems.length;
+        this._updateActiveItem();
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        this._activeIndex = (this._activeIndex - 1 + this._menuItems.length) % this._menuItems.length;
+        this._updateActiveItem();
+        break;
+      case 'Enter':
+        e.preventDefault();
+        this._selectItem(this._menuItems[this._activeIndex].dataset.type);
+        break;
+      case 'Escape':
+        e.preventDefault();
+        this._closeMenu();
+        break;
+      case 'Backspace':
+        requestAnimationFrame(() => this._maybeCloseMenuOnInput());
+        break;
+      default:
+        if (e.key.length === 1) {
+          this._closeMenu();
+        }
+        break;
+    }
+  }
+
+  _openMenu(cursorRange) {
+    const rect = cursorRange.getBoundingClientRect();
+    this._slashMenu.removeAttribute('hidden');
+    this._slashMenu.style.top = (rect.bottom + 4) + 'px';
+    this._slashMenu.style.left = rect.left + 'px';
+
+    requestAnimationFrame(() => {
+      const menuRect = this._slashMenu.getBoundingClientRect();
+      if (menuRect.right > window.innerWidth - 8) {
+        this._slashMenu.style.left = (window.innerWidth - this._slashMenu.offsetWidth - 8) + 'px';
+      }
+    });
+
+    this._slashActive = true;
+    this._activeIndex = 0;
+    this._updateActiveItem();
+  }
+
+  _selectItem(type) {
+    if (!this._slashRange) return;
+
+    this._slashRange.deleteContents();
+
+    const node = document.createTextNode('{{' + type + '}}');
+    this._slashRange.insertNode(node);
+
+    const sel = window.getSelection();
+    const r = document.createRange();
+    r.setStartAfter(node);
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+
+    this._closeMenu();
+    this._editor.focus();
+  }
+
+  _closeMenu() {
+    this._slashActive = false;
+    this._slashRange = null;
+    this._activeIndex = 0;
+    this._slashMenu.setAttribute('hidden', '');
+    this._updateActiveItem();
+  }
+
+  _updateActiveItem() {
+    this._menuItems.forEach((item, i) => {
+      item.classList.toggle('slash-menu__item--active', i === this._activeIndex);
+    });
+  }
+
+  _maybeCloseMenuOnInput() {
+    try {
+      if (!this._slashRange || this._slashRange.toString() !== '/') {
+        this._closeMenu();
+      }
+    } catch (_) {
+      this._closeMenu();
+    }
+  }
+
+  _getRawTemplate() {
+    let text = this._editor.innerText;
+    if (text.endsWith('\n')) text = text.slice(0, -1);
+    return text;
+  }
+
+  _generateAndCopy() {
+    const val = this._getRawTemplate();
+    if (!val.trim()) return;
+
+    const url = window.location.origin +
+      window.location.pathname.replace('generate.html', 'index.html') +
+      '#t=' + encodeURIComponent(val);
+
+    const doFeedback = () => this._showToast('Copied!');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(doFeedback).catch(() => {
+        this._fallbackCopy(url);
+        doFeedback();
+      });
+    } else {
+      this._fallbackCopy(url);
+      doFeedback();
+    }
+  }
+
+  _showToast(msg) {
+    this._toast.textContent = msg;
+    this._toast.removeAttribute('hidden');
+    void this._toast.offsetWidth;
+    this._toast.classList.add('toast--visible');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      this._toast.classList.remove('toast--visible');
+      setTimeout(() => this._toast.setAttribute('hidden', ''), 200);
+    }, 1500);
+  }
+
+  _fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+}
