@@ -32,6 +32,10 @@ class PlaceholderToken {
     this._container.addEventListener('click', () => this._toEditing());
 
     if (this.type !== 'time') {
+      this._input.size = 4;
+      this._input.addEventListener('input', () => {
+        this._input.size = Math.max(4, this._input.value.length + 1);
+      });
       this._input.addEventListener('blur', () => this._toDisplay());
       this._input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -62,6 +66,7 @@ class PlaceholderToken {
       return;
     }
 
+    this._input.size = Math.max(4, (this._input.value.length || 0) + 1);
     this._span.style.display = 'none';
     this._input.style.display = 'inline';
     this._input.focus();
