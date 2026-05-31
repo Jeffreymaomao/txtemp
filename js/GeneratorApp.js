@@ -44,8 +44,8 @@ class GeneratorApp {
   }
 
   _onEditorInput() {
-    if (this._composing) return;
     this._updatePlaceholder();
+    if (this._composing) return;
 
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) return;
