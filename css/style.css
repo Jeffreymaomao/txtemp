@@ -180,7 +180,8 @@ body::before {
 }
 
 .empty-state {
-  padding: 48px 0;
+  text-align: center;
+  padding: 50vh 0;
   color: var(--color-gray);
   font-size: var(--font-size-base);
 }
